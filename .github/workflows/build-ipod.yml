@@ -33,7 +33,7 @@ jobs:
       - name: Install Build Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y curl git zip unzip xz-utils dpkg-dev file python3 libtinfo5 libncurses5
+          sudo apt-get install -y curl git zip unzip xz-utils p7zip-full dpkg-dev file python3 libtinfo5 libncurses5
           sudo apt-get install -y ldid || true
 
       - name: Download Linux iOS Clang Toolchain
@@ -50,8 +50,9 @@ jobs:
           git clone --depth 1 --filter=blob:none --sparse https://github.com/qianjigui/iOS-sdks.git /tmp/ios-sdks
           cd /tmp/ios-sdks
           git sparse-checkout set iPhoneOS4.2.sdk
-          sudo cp -R iPhoneOS4.2.sdk /opt/sdks/
-          ls -la /opt/sdks/iPhoneOS4.2.sdk/
+          sudo 7z x -y iPhoneOS4.2.sdk/iPhoneOS4.2.sdk.zip.001 -o/opt/sdks/
+          ls -la /opt/sdks/
+          ls -la /opt/sdks/iPhoneOS4.2.sdk/usr/include/ | head -n 20
 
       - name: Download mbedTLS 2.28.9 LTS
         run: |
