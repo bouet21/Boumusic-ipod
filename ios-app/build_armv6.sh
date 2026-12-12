@@ -109,7 +109,13 @@ if [ -e "$SDK_DIR/usr/lib/libgcc_s.1.dylib" ]; then
     EXTRA_LIBS+=("-lgcc_s.1")
 fi
 
-"$TOOLCHAIN_DIR/bin/ld" \
+LD_BIN="${LD_BIN:-$HOME/cctools-armv6/bin/arm-apple-darwin10-ld}"
+if [ ! -x "$LD_BIN" ]; then
+    LD_BIN="$TOOLCHAIN_DIR/bin/ld"
+fi
+echo "Usando linker: $LD_BIN"
+
+"$LD_BIN" \
     -arch armv6 \
     -iphoneos_version_min 4.0 \
     -syslibroot "$SDK_DIR" \

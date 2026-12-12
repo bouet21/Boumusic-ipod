@@ -33,8 +33,28 @@ jobs:
       - name: Install Build Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y curl git zip unzip xz-utils p7zip-full dpkg-dev file python3 libtinfo5 libncurses5
-          sudo apt-get install -y ldid || true
+          sudo apt-get install -y curl git zip unzip xz-utils p7zip-full dpkg-dev file python3 libtinfo5 libncurses5 clang uuid-dev libssl-dev make
+
+      - name: Cache ARMv6 ld64-274.2 Linker
+        id: cache-ld64
+        uses: actions/cache@v4
+        with:
+          path: ~/cctools-armv6
+          key: cctools-port-895-ld64-274.2-ubuntu2204-v1
+
+      - name: Build ARMv6-compatible ld64-274.2 (cctools-port)
+        if: steps.cache-ld64.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 --branch 895-ld64-274.2 https://github.com/tpoechtrager/cctools-port.git /tmp/cctools-port
+          cd /tmp/cctools-port/cctools
+          CC=/usr/bin/clang CXX=/usr/bin/clang++ ./configure \
+            --target=arm-apple-darwin10 \
+            --prefix="$HOME/cctools-armv6" \
+            --disable-tapi-support
+          make -C libstuff -j"$(nproc)"
+          make -C ld64 -j"$(nproc)"
+          make -C ld64 install
+          ls -la "$HOME/cctools-armv6/bin/"
 
       - name: Download Linux iOS Clang Toolchain
         run: |
