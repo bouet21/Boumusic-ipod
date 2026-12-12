@@ -40,6 +40,7 @@ echo "=== [1/5] Compilando mbedTLS 2.28 LTS (TLS 1.2 + SNI) para ARMv6 (iOS 4.2)
 COMMON_TARGET_FLAGS=(
     -target armv6-apple-darwin10
     -arch armv6
+    -marm
     -miphoneos-version-min=4.0
     -isysroot "$SDK_DIR"
     -Os
@@ -88,19 +89,28 @@ for src in "$IOS_DIR"/src/*.m; do
 done
 
 echo "=== [3/5] Enlazando binario Mach-O ARMv6 ==="
-"$CLANG" "${COMMON_TARGET_FLAGS[@]}" \
-    "${APP_OBJS[@]}" \
-    "$BUILD_DIR/libmbedtls_armv6.a" \
+# Nota: En iOS 4.2.1 ARMv6 usamos -no_pie (ASLR/PIE llego en iOS 4.3) y -marm
+"$TOOLCHAIN_DIR/bin/ld" \
+    -arch armv6 \
+    -iphoneos_version_min 4.0 \
+    -syslibroot "$SDK_DIR" \
+    -no_pie \
+    -dead_strip \
     -F"$SDK_DIR/System/Library/Frameworks" \
     -L"$SDK_DIR/usr/lib" \
+    "${APP_OBJS[@]}" \
+    "$BUILD_DIR/libmbedtls_armv6.a" \
     -framework Foundation \
     -framework UIKit \
     -framework AVFoundation \
     -framework CoreGraphics \
     -lobjc \
+    -lSystem \
     -o "$BUILD_DIR/Boumusic"
 
 file "$BUILD_DIR/Boumusic"
+"$TOOLCHAIN_DIR/bin/otool" -hv "$BUILD_DIR/Boumusic" || true
+"$TOOLCHAIN_DIR/bin/otool" -L "$BUILD_DIR/Boumusic" || true
 if command -v ldid >/dev/null 2>&1; then
     ldid -S "$BUILD_DIR/Boumusic"
     echo "Binario fakesigned con ldid -S"
