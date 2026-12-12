@@ -89,15 +89,36 @@ for src in "$IOS_DIR"/src/*.m; do
 done
 
 echo "=== [3/5] Enlazando binario Mach-O ARMv6 ==="
-# Nota: En iOS 4.2.1 ARMv6 usamos -no_pie (ASLR/PIE llego en iOS 4.3) y -marm
+# Nota: En iOS 4.2.1 ARMv6 usamos -no_pie (ASLR/PIE llego en iOS 4.3), -marm y crt1.3.1.o/crt1.o
+CRT_OBJ=""
+for cand in "$SDK_DIR/usr/lib/crt1.3.1.o" "$SDK_DIR/usr/lib/crt1.o"; do
+    if [ -f "$cand" ]; then
+        CRT_OBJ="$cand"
+        break
+    fi
+done
+if [ -z "$CRT_OBJ" ]; then
+    echo "ERROR: No se encontro crt1.3.1.o ni crt1.o en $SDK_DIR/usr/lib"
+    ls -la "$SDK_DIR/usr/lib/" | grep -i crt || true
+    exit 1
+fi
+echo "Usando startup CRT: $CRT_OBJ"
+
+EXTRA_LIBS=()
+if [ -e "$SDK_DIR/usr/lib/libgcc_s.1.dylib" ]; then
+    EXTRA_LIBS+=("-lgcc_s.1")
+fi
+
 "$TOOLCHAIN_DIR/bin/ld" \
     -arch armv6 \
     -iphoneos_version_min 4.0 \
     -syslibroot "$SDK_DIR" \
     -no_pie \
     -dead_strip \
+    -dead_strip_dylibs \
     -F"$SDK_DIR/System/Library/Frameworks" \
     -L"$SDK_DIR/usr/lib" \
+    "$CRT_OBJ" \
     "${APP_OBJS[@]}" \
     "$BUILD_DIR/libmbedtls_armv6.a" \
     -framework Foundation \
@@ -106,6 +127,7 @@ echo "=== [3/5] Enlazando binario Mach-O ARMv6 ==="
     -framework CoreGraphics \
     -lobjc \
     -lSystem \
+    "${EXTRA_LIBS[@]}" \
     -o "$BUILD_DIR/Boumusic"
 
 file "$BUILD_DIR/Boumusic"
