@@ -66,6 +66,20 @@ Descarga el instalador que prefieras desde [Releases de GitHub](https://github.c
 
 ---
 
+## 📦 Descargas directas (`v1.0.0`)
+
+Todos los binarios se compilan automáticamente en GitHub Actions (`Mach-O armv6`, `-no_pie`, firmados ad-hoc con `ldid -S`):
+
+| Archivo | Uso | Tamaño | SHA-256 |
+| :--- | :--- | :---: | :--- |
+| [**`com.boumusic.ipod_1.0.0_iphoneos-arm.deb`**](https://github.com/bouet21/Boumusic-ipod/releases/download/v1.0.0/com.boumusic.ipod_1.0.0_iphoneos-arm.deb) | Instalación en iPod 2G vía Cydia / SSH / iFile | 133 KB | `ff228e1327439662260b16de149b074ea743cd217c8f956c4ff40932ea009648` |
+| [**`Boumusic-iPod-v1.0.0.ipa`**](https://github.com/bouet21/Boumusic-ipod/releases/download/v1.0.0/Boumusic-iPod-v1.0.0.ipa) | Instalación en iPod 2G con AppSync (iFunBox / 3uTools / Legacy-iOS-Kit) | 134 KB | `99ef557835f4c3123e55606b13d33160c9430703945310aed1cc0ef0a998bbe8` |
+| [**`boumusic-funnel-server-v1.0.0.zip`**](https://github.com/bouet21/Boumusic-ipod/releases/download/v1.0.0/boumusic-funnel-server-v1.0.0.zip) | Servidor Python 3 (sin dependencias) para tu PC / NAS | 5.6 KB | `902cc6985686840876d5e8c157baa5cb1cef9e5befdd57d987a3b44041abdd45` |
+
+Verificación completa de hashes en [`SHA256SUMS.txt`](https://github.com/bouet21/Boumusic-ipod/releases/download/v1.0.0/SHA256SUMS.txt).
+
+---
+
 ## 📄 Licencia
 
 MIT License.
