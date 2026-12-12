@@ -33,7 +33,7 @@ jobs:
       - name: Install Build Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y curl git zip unzip xz-utils dpkg-dev file python3
+          sudo apt-get install -y curl git zip unzip xz-utils dpkg-dev file python3 libtinfo5 libncurses5
           sudo apt-get install -y ldid || true
 
       - name: Download Linux iOS Clang Toolchain
