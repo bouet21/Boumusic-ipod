@@ -71,6 +71,7 @@
 
 /* Sin threading ni NET_C de mbedTLS (usamos sockets BSD nativos directamente) */
 #define MBEDTLS_PLATFORM_C
+#define MBEDTLS_ERROR_C
 
 #include "mbedtls/check_config.h"
 
