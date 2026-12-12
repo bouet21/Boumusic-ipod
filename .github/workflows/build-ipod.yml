@@ -1,0 +1,94 @@
+name: Build Boumusic Lite iPod 2G (iOS 4.2.1 ARMv6)
+
+on:
+  push:
+    branches: [ "main" ]
+    tags: [ "v*" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test-server:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Run Python Funnel Server Tests
+        run: |
+          cd server
+          python3 -m unittest test_server.py -v
+
+  build-ipod-armv6:
+    needs: [test-server]
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Install Build Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl git zip unzip xz-utils dpkg-dev file python3
+          sudo apt-get install -y ldid || true
+
+      - name: Download Linux iOS Clang Toolchain
+        run: |
+          sudo mkdir -p /opt/ios-toolchain
+          curl -fSL -o /tmp/toolchain.tar.lzma \
+            "https://github.com/sbingner/llvm-project/releases/download/v10.0.0-2/linux-ios-arm64e-clang-toolchain.tar.lzma"
+          sudo tar --lzma -xf /tmp/toolchain.tar.lzma -C /opt/ios-toolchain --strip-components=1
+          ls -la /opt/ios-toolchain/bin/
+
+      - name: Download Legacy iPhoneOS 4.2 SDK
+        run: |
+          sudo mkdir -p /opt/sdks
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/qianjigui/iOS-sdks.git /tmp/ios-sdks
+          cd /tmp/ios-sdks
+          git sparse-checkout set iPhoneOS4.2.sdk
+          sudo cp -R iPhoneOS4.2.sdk /opt/sdks/
+          ls -la /opt/sdks/iPhoneOS4.2.sdk/
+
+      - name: Download mbedTLS 2.28.9 LTS
+        run: |
+          curl -fSL -o /tmp/mbedtls.tar.gz \
+            "https://github.com/Mbed-TLS/mbedtls/archive/refs/tags/v2.28.9.tar.gz"
+          sudo tar -xzf /tmp/mbedtls.tar.gz -C /opt/
+          ls -la /opt/mbedtls-2.28.9/
+
+      - name: Build ARMv6 Mach-O Binary, .ipa and .deb
+        env:
+          APP_VERSION: "1.0.0"
+        run: |
+          chmod +x ios-app/build_armv6.sh
+          bash ios-app/build_armv6.sh
+
+      - name: Verify ARMv6 Architecture & Checksums
+        run: |
+          file build-ipod/Boumusic
+          file build-ipod/Boumusic | grep -qi "arm"
+          cd dist
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: boumusic-ipod-2g-artifacts
+          path: dist/*
+
+      - name: Publish GitHub Release Assets
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --title "Boumusic Lite iPod 2G $TAG" --generate-notes
+          fi

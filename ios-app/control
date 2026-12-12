@@ -1,0 +1,9 @@
+Package: com.boumusic.ipod
+Name: Boumusic Lite (iPod 2G)
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: Reproductor MP3 offline ligero para iPod touch 2G (iOS 4.2.1 ARMv6) con TLS 1.2 (mbedTLS) para conectar a tu servidor de casa por Tailscale Funnel o LAN.
+Maintainer: bouet21
+Author: bouet21
+Section: Multimedia
+Priority: optional
